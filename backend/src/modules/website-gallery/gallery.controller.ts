@@ -110,7 +110,7 @@ export class GalleryController {
 
   static async deleteGallery(req: Request, res: Response) {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
 
       await prisma.websiteGallery.delete({
         where: { id },
