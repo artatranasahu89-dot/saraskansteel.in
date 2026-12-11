@@ -38,7 +38,7 @@ router.post("/", authenticate, authorize("ADMIN"), async (req, res) => {
 router.put("/:id", authenticate, authorize("ADMIN"), async (req, res) => {
   try {
     const supplier = await prisma.supplier.update({
-      where: { id: req.params.id },
+      where: { id: (req.params.id as string) },
       data: {
         name: req.body.name,
         mobile: req.body.mobile,
@@ -57,7 +57,7 @@ router.put("/:id", authenticate, authorize("ADMIN"), async (req, res) => {
 router.delete("/:id", authenticate, authorize("ADMIN"), async (req, res) => {
   try {
     await prisma.supplier.delete({
-      where: { id: req.params.id },
+      where: { id: (req.params.id as string) },
     });
 
     res.json({ success: true, message: "Supplier deleted" });
