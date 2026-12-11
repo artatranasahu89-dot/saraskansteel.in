@@ -26,7 +26,7 @@ export class OrderDataController {
 
   static async markDelivered(req: Request, res: Response) {
     try {
-      const order = await OrderDataService.markDelivered(req.params.id);
+      const order = await OrderDataService.markDelivered((req.params.id as string));
 
       return res.json({
         success: true,
