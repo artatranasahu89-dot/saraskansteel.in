@@ -17,7 +17,7 @@ export class DashboardService {
     const revenue =
       await prisma.order.aggregate({
         _sum: {
-          totalAmount: true,
+          invoiceValue: true,
         },
       });
 
@@ -36,7 +36,7 @@ export class DashboardService {
       totalOrders,
       totalInvoices,
       totalRevenue:
-        revenue._sum.totalAmount || 0,
+        revenue._sum?.invoiceValue || 0,
       lowStockProducts,
     };
   }
