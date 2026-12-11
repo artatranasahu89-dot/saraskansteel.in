@@ -1,4 +1,5 @@
 import { Router } from "express";
+import bcrypt from "bcryptjs";
 import { authenticate } from "../../middleware/auth.middleware";
 import { authorize } from "../../middleware/role.middleware";
 import prisma from "../../config/prisma";
@@ -75,6 +76,9 @@ router.get(
 
 router.post("/", authenticate, authorize("ADMIN", "STAFF"), async (req, res) => {
   try {
+    const hashedPassword = req.body.password
+      ? await bcrypt.hash(req.body.password, 10)
+      : null;
     const customer = await prisma.customer.create({
       data: {
         customerNumber: generateCustomerNumber(),
