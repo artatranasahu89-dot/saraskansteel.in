@@ -22,7 +22,7 @@ export class ProductController {
 
   static async getById(req: Request, res: Response) {
     try {
-      const product = await ProductService.getById(req.params.id);
+      const product = await ProductService.getById((req.params.id as string));
       return res.json({ success: true, data: product });
     } catch (error: any) {
       return res.status(404).json({ success: false, message: error.message });
@@ -31,7 +31,7 @@ export class ProductController {
 
   static async update(req: Request, res: Response) {
     try {
-      const product = await ProductService.update(req.params.id, req.body);
+      const product = await ProductService.update((req.params.id as string), req.body);
       return res.json({ success: true, data: product });
     } catch (error: any) {
       return res.status(400).json({ success: false, message: error.message });
@@ -40,7 +40,7 @@ export class ProductController {
 static async adjustStock(req: Request, res: Response) {
   try {
     const product = await ProductService.adjustStock(
-      req.params.id,
+      (req.params.id as string),
       req.body.type,
       Number(req.body.quantity)
     );
@@ -58,7 +58,7 @@ static async adjustStock(req: Request, res: Response) {
 }
   static async delete(req: Request, res: Response) {
     try {
-      await ProductService.delete(req.params.id);
+      await ProductService.delete((req.params.id as string));
       return res.json({ success: true, message: "Product deleted" });
     } catch (error: any) {
       return res.status(400).json({ success: false, message: error.message });
