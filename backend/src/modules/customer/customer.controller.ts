@@ -57,7 +57,7 @@ router.get(
   async (req, res) => {
     try {
       const customer = await prisma.customer.findUnique({
-        where: { mobile: req.params.mobile },
+        where: { mobile: req.params.mobile as string },
       });
 
       if (!customer) {
@@ -103,7 +103,7 @@ router.post("/", authenticate, authorize("ADMIN", "STAFF"), async (req, res) => 
 router.put("/:id", authenticate, authorize("ADMIN", "STAFF"), async (req, res) => {
   try {
     const customer = await prisma.customer.update({
-      where: { id: req.params.id },
+      where: { id: req.params.id as string },
       data: {
         name: req.body.name,
         mobile: req.body.mobile,
