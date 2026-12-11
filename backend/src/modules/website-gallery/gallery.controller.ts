@@ -81,7 +81,7 @@ export class GalleryController {
 
   static async updateGallery(req: Request, res: Response) {
     try {
-      const id = req.params.id as string;
+      const id = (req.params.id as string) as string;
       const { title, description, imageUrl, displayOrder, isActive } = req.body;
 
       const data = await prisma.websiteGallery.update({
