@@ -124,7 +124,7 @@ router.put("/:id", authenticate, authorize("ADMIN", "STAFF"), async (req, res) =
 router.delete("/:id", authenticate, authorize("ADMIN"), async (req, res) => {
   try {
     await prisma.customer.delete({
-      where: { id: req.params.id },
+      where: { id: req.params.id as string },
     });
 
     res.json({ success: true, message: "Customer deleted" });
