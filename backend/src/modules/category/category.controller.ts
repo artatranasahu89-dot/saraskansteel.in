@@ -50,7 +50,7 @@ export class CategoryController {
 
   static async getById(req: Request, res: Response) {
     try {
-      const category = await CategoryService.getById(req.params.id);
+      const category = await CategoryService.getById((req.params.id as string));
 
       return res.json({
         success: true,
@@ -66,7 +66,7 @@ export class CategoryController {
 
   static async delete(req: Request, res: Response) {
     try {
-      await CategoryService.delete(req.params.id);
+      await CategoryService.delete((req.params.id as string));
 
       return res.json({
         success: true,
