@@ -44,7 +44,7 @@ export class OfferController {
 
   static async update(req: Request, res: Response) {
     try {
-      const data = await OfferService.update(req.params.id, {
+      const data = await OfferService.update((req.params.id as string), {
         title: req.body.title,
         subtitle: req.body.subtitle || null,
         description: req.body.description || null,
@@ -66,7 +66,7 @@ export class OfferController {
 
   static async delete(req: Request, res: Response) {
     try {
-      await OfferService.delete(req.params.id);
+      await OfferService.delete((req.params.id as string));
       res.json({ success: true, message: "Offer deleted" });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });
