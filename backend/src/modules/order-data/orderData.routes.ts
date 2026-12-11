@@ -23,7 +23,7 @@ router.patch(
 router.patch("/:id/accept", authenticate, authorize("ADMIN"), async (req, res) => {
   try {
     const order = await prisma.order.update({
-      where: { id: req.params.id },
+      where: { id: (req.params.id as string) },
       data: {
         status: "PROCESSING",
         deliveryStatus: "PROCESSING",
@@ -62,7 +62,7 @@ router.patch("/:id/assign-staff", authenticate, authorize("ADMIN"), async (req, 
     }
 
     const order = await prisma.order.update({
-      where: { id: req.params.id },
+      where: { id: (req.params.id as string) },
       data: { assignedStaffId: staffId },
       include: {
         assignedStaff: true,
@@ -97,7 +97,7 @@ router.patch("/:id/assign-transport", authenticate, authorize("ADMIN"), async (r
     }
 
     const order = await prisma.order.update({
-      where: { id: req.params.id },
+      where: { id: (req.params.id as string) },
       data: { transportId },
       include: {
         assignedStaff: true,
@@ -123,7 +123,7 @@ router.patch("/:id/assign-transport", authenticate, authorize("ADMIN"), async (r
 router.patch("/:id/cancel", authenticate, authorize("ADMIN"), async (req, res) => {
   try {
     const order = await prisma.order.update({
-      where: { id: req.params.id },
+      where: { id: (req.params.id as string) },
       data: {
         status: "CANCELLED",
         deliveryStatus: "CANCELLED",
