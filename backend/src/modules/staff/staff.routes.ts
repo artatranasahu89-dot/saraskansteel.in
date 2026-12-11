@@ -59,7 +59,7 @@ router.patch("/:id/status", authenticate, authorize("ADMIN"), async (req, res) =
   try {
     const staff = await prisma.staff.update({
       where: {
-        id: req.params.id,
+        id: (req.params.id as string),
       },
       data: {
         active: Boolean(req.body.active),
@@ -82,7 +82,7 @@ router.delete("/:id", authenticate, authorize("ADMIN"), async (req, res) => {
   try {
     await prisma.staff.delete({
       where: {
-        id: req.params.id,
+        id: (req.params.id as string),
       },
     });
 
