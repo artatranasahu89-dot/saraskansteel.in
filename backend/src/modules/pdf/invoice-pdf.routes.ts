@@ -15,7 +15,7 @@ router.get(
   async (req, res) => {
     try {
       const invoice = await prisma.invoice.findUnique({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         include: {
           items: true,
           order: {
