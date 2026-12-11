@@ -22,7 +22,7 @@ export class RewardController {
 
   static async updateGift(req: Request, res: Response) {
     try {
-      const data = await RewardService.updateGift(req.params.id, req.body);
+      const data = await RewardService.updateGift((req.params.id as string), req.body);
       res.json({ success: true, data });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });
@@ -57,7 +57,7 @@ export class RewardController {
   static async approveRedemption(req: Request, res: Response) {
     try {
       const data = await RewardService.approveRedemption(
-        req.params.id,
+        (req.params.id as string),
         req.body.adminNote
       );
 
@@ -70,7 +70,7 @@ export class RewardController {
   static async rejectRedemption(req: Request, res: Response) {
     try {
       const data = await RewardService.rejectRedemption(
-        req.params.id,
+        (req.params.id as string),
         req.body.adminNote
       );
 
@@ -83,7 +83,7 @@ export class RewardController {
   static async markGiven(req: Request, res: Response) {
     try {
       const data = await RewardService.markGiven(
-        req.params.id,
+        (req.params.id as string),
         req.body.adminNote
       );
 
