@@ -54,7 +54,7 @@ router.patch(
   async (req, res) => {
     try {
       const order = await prisma.order.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           deliveryStatus: "OUT_FOR_DELIVERY",
           status: "OUT_FOR_DELIVERY",
@@ -95,7 +95,7 @@ router.patch(
       }
 
       const order = await prisma.order.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           deliveryLat: Number(deliveryLat),
           deliveryLng: Number(deliveryLng),
@@ -119,7 +119,7 @@ router.patch(
   async (req, res) => {
     try {
       const order = await prisma.order.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           deliveryStatus: "DELIVERED",
           status: "DELIVERED",
@@ -152,7 +152,7 @@ router.patch(
   async (req, res) => {
     try {
       const order = await prisma.order.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           deliveryStatus: "FAILED",
           status: "DELIVERY_FAILED",
@@ -184,7 +184,7 @@ router.patch(
   async (req, res) => {
     try {
       const order = await prisma.order.findUnique({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         include: {
           customerRecord: true,
         },
@@ -210,7 +210,7 @@ router.patch(
       }
 
       const updatedOrder = await prisma.order.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           collectionStatus: "PAY_LATER",
           collectionRemark: req.body.collectionRemark || null,
@@ -239,7 +239,7 @@ router.patch(
   async (req, res) => {
     try {
       const order = await prisma.order.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           status: "PROCESSING",
           deliveryStatus: "PROCESSING",
