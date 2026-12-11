@@ -60,7 +60,7 @@ export class OrderController {
   static async updateStatus(req: Request, res: Response) {
     try {
       const order = await OrderService.updateStatus(
-        req.params.id,
+        (req.params.id as string),
         req.body.status
       );
 
@@ -79,7 +79,7 @@ export class OrderController {
   static async assignStaff(req: Request, res: Response) {
     try {
       const order = await OrderService.assignStaff(
-        req.params.id,
+        (req.params.id as string),
         req.body.staffId
       );
 
@@ -98,7 +98,7 @@ export class OrderController {
   static async assignTransport(req: Request, res: Response) {
     try {
       const order = await OrderService.assignTransport(
-        req.params.id,
+        (req.params.id as string),
         req.body.transportId
       );
 
@@ -116,7 +116,7 @@ export class OrderController {
 
   static async acceptOrder(req: Request, res: Response) {
     try {
-      const order = await OrderService.acceptOrder(req.params.id);
+      const order = await OrderService.acceptOrder((req.params.id as string));
 
       return res.json({
         success: true,
@@ -132,7 +132,7 @@ export class OrderController {
 
   static async cancelOrder(req: Request, res: Response) {
     try {
-      const order = await OrderService.cancelOrder(req.params.id);
+      const order = await OrderService.cancelOrder((req.params.id as string));
 
       return res.json({
         success: true,
