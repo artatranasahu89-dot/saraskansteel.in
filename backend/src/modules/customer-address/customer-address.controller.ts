@@ -9,7 +9,7 @@ export class CustomerAddressController {
   }
 
   static async listByCustomer(req: Request, res: Response) {
-    const data = await CustomerAddressService.getAddresses(req.params.customerId);
+    const data = await CustomerAddressService.getAddresses((req.params.customerId as string));
     res.json({ success: true, data });
   }
 
@@ -48,7 +48,7 @@ export class CustomerAddressController {
         : user.id;
 
     const data = await CustomerAddressService.updateAddress(
-      req.params.id,
+      (req.params.id as string),
       customerId,
       req.body
     );
@@ -62,7 +62,7 @@ export class CustomerAddressController {
     const customerId =
       user.role === "ADMIN" ? req.body.customerId : user.id;
 
-    await CustomerAddressService.deleteAddress(req.params.id, customerId);
+    await CustomerAddressService.deleteAddress((req.params.id as string), customerId);
     res.json({ success: true, message: "Address deleted" });
   }
 
@@ -74,7 +74,7 @@ export class CustomerAddressController {
         ? req.body.customerId
         : user.id;
 
-    const data = await CustomerAddressService.setDefault(req.params.id, customerId);
+    const data = await CustomerAddressService.setDefault((req.params.id as string), customerId);
     res.json({ success: true, data });
   }
 }
