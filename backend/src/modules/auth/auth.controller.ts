@@ -405,7 +405,7 @@ export class AuthController {
 
       await prisma.adminFace.deleteMany({
         where: {
-          id: req.params.id,
+          id: (req.params.id as string),
           userId: user.id,
         },
       });
