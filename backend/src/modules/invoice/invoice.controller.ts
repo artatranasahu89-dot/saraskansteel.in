@@ -5,7 +5,7 @@ export class InvoiceController {
   static async createInvoice(req: Request, res: Response) {
     try {
       const invoice = await InvoiceService.createInvoice(
-        req.params.orderId,
+        (req.params.orderId as string),
         req.body
       );
 
@@ -39,7 +39,7 @@ export class InvoiceController {
 
   static async getInvoice(req: Request, res: Response) {
     try {
-      const invoice = await InvoiceService.getInvoice(req.params.id);
+      const invoice = await InvoiceService.getInvoice((req.params.id as string));
 
       return res.json({
         success: true,
