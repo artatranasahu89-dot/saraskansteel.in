@@ -1,31 +1,28 @@
-import { Request, Response } from "express";
-import { CustomerService } from "./customer.service";
+import prisma from "../../config/prisma";
 
-export class CustomerController {
-  static async getAll(_req: Request, res: Response) {
-    try {
-      const customers = await CustomerService.getAll();
-      return res.json({ success: true, data: customers });
-    } catch (error: any) {
-      return res.status(500).json({ success: false, message: error.message });
-    }
+export class CustomerService {
+  static async getAll() {
+    return prisma.customer.findMany({ orderBy: { createdAt: "desc" } });
   }
 
-  static async create(req: Request, res: Response) {
-    try {
-      const customer = await CustomerService.create(req.body);
-      return res.status(201).json({ success: true, data: customer });
-    } catch (error: any) {
-      return res.status(400).json({ success: false, message: error.message });
-    }
+  static async create(data: any) {
+    return prisma.customer.create({
+      data: {
+        customerNumber: "C" + Date.now().toString().slice(-5),
+        name: data.name,
+        mobile: data.mobile,
+        email: data.email || null,
+        address: data.address || null,
+        gstNumber: data.gstNumber || null,
+        dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
+        password: data.password || null,
+        outstandingAmount: Number(data.outstandingAmount || 0),
+        createdById: data.createdById || null,
+      },
+    });
   }
 
-  static async delete(req: Request, res: Response) {
-    try {
-      await CustomerService.delete(req.params.id);
-      return res.json({ success: true, message: "Customer deleted" });
-    } catch (error: any) {
-      return res.status(400).json({ success: false, message: error.message });
-    }
+  static async delete(id: string) {
+    return prisma.customer.delete({ where: { id } });
   }
 }
