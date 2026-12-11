@@ -2,9 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-// Render persistent disk should be mounted at /var/data.
-// Set PROFILE_UPLOAD_DIR=/var/data/uploads/profiles in the Render service.
-// Local development falls back to the repository's uploads/profiles folder.
+// Existing disk uploads remain in place for products, offers, and gallery.
 export const profileUploadDir =
   process.env.PROFILE_UPLOAD_DIR ||
   path.join(process.cwd(), "uploads", "profiles");
@@ -41,5 +39,20 @@ export const upload = multer({
   storage,
   limits: {
     fileSize: 5 * 1024 * 1024,
+  },
+});
+
+// Profile photos use memory storage so they can be sent directly to Cloudinary.
+// The other upload endpoints continue using the existing disk storage above.
+export const profileUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!file.mimetype.startsWith("image/")) {
+      return cb(new Error("Only image files are allowed"));
+    }
+    cb(null, true);
   },
 });
