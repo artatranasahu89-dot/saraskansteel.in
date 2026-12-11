@@ -61,7 +61,7 @@ router.post("/profile-image", profileUpload.single("image"), async (req, res) =>
     const formData = new FormData();
     formData.append(
       "file",
-      new Blob([req.file.buffer], { type: req.file.mimetype }),
+      new Blob([new Uint8Array(req.file.buffer).buffer as ArrayBuffer], { type: req.file.mimetype }),
       req.file.originalname
     );
     formData.append("api_key", apiKey);
