@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import path from "path";
 
 import authRoutes from "./modules/auth/auth.routes";
 import productRoutes from "./modules/product/product.routes";
@@ -11,8 +12,6 @@ import dashboardRoutes from "./modules/dashboard/dashboard.routes";
 import reportRoutes from "./modules/report/report.routes";
 import customerRoutes from "./modules/customer/customer.routes";
 import staffRoutes from "./modules/staff/staff.routes";
-import path from "path";
-import express from "express";
 import uploadRoutes from "./modules/upload/upload.routes";
 import orderDataRoutes from "./modules/order-data/orderData.routes";
 import paymentRoutes from "./modules/payment/payment.routes";
@@ -28,16 +27,19 @@ import rewardRoutes from "./modules/reward/reward.routes";
 import customerAuthRoutes from "./modules/auth/customer-auth.routes";
 import offerRoutes from "./modules/offers/offer.routes";
 import websiteRoutes from "./modules/website/website.routes";
-//import customerOtpRoutes from "./modules/customer/customer-otp.routes";
 import galleryRoutes from "./modules/website-gallery/gallery.routes";
 import websiteProductsRoutes from "./modules/website-products/websiteProducts.routes";
-import path from "path";
+import { profileUploadDir } from "./config/multer";
 
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Profile images can live on Render's persistent disk, separately from
+// the other upload folders. Keep the public URL unchanged.
+app.use("/uploads/profiles", express.static(profileUploadDir));
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 app.get("/", (_req, res) => {
   res.json({
@@ -46,6 +48,7 @@ app.get("/", (_req, res) => {
     version: "1.0.0",
   });
 });
+
 app.use("/api/website-products", websiteProductsRoutes);
 app.use("/api/website-gallery", galleryRoutes);
 app.use("/api/website", websiteRoutes);
@@ -72,13 +75,6 @@ app.use("/api/customer-portal", customerPortalRoutes);
 app.use("/api/customer-addresses", customerAddressRoutes);
 app.use("/api/rewards", rewardRoutes);
 app.use("/api/customer-auth", customerAuthRoutes);
-//app.use("/api/customer-otp", customerOtpRoutes);
-app.use(
-  "/uploads",
-  express.static(
-    path.join(process.cwd(), "uploads")
-  )
-);
 app.use("/api/upload", uploadRoutes);
 
 export default app;
