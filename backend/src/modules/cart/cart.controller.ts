@@ -5,7 +5,7 @@ export class CartController {
   static async getCart(req: Request, res: Response) {
     try {
       const cart = await CartService.getCart(
-        req.params.userId
+        (req.params.userId as string)
       );
 
       return res.json({
