@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import * as faceapi from "face-api.js";
+
+const FACE_MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
 
 type ScreenMode = "LOGIN" | "REGISTER" | "FORGOT" | "FACE";
 type LoginRole = "ADMIN" | "STAFF" | "CUSTOMER";
@@ -36,6 +39,7 @@ function Login() {
 
   const [loading, setLoading] = useState(false);
   const [cameraError, setCameraError] = useState("");
+  const [faceModelsLoaded, setFaceModelsLoaded] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -326,19 +330,25 @@ function Login() {
   const startCamera = async () => {
     try {
       setCameraError("");
-
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Camera access requires HTTPS and browser permission.");
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
       });
-
       streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch {
-      setCameraError("Camera permission denied or camera not found.");
+      const video = videoRef.current;
+      if (!video) throw new Error("Camera preview is not ready.");
+      video.srcObject = stream;
+      await new Promise<void>((resolve, reject) => {
+        video.onloadedmetadata = () => resolve();
+        video.onerror = () => reject(new Error("Could not start camera preview."));
+        window.setTimeout(() => reject(new Error("Camera is taking too long to start.")), 10000);
+      });
+      await video.play();
+    } catch (error: any) {
+      setCameraError(error?.message || "Camera permission denied or camera not found.");
     }
   };
 
@@ -350,13 +360,23 @@ function Login() {
   };
 
   useEffect(() => {
-    if (screen === "FACE") {
-      startCamera();
-    }
+    let active = true;
+    Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+      faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+      faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL),
+    ]).then(() => {
+      if (active) setFaceModelsLoaded(true);
+    }).catch((error) => {
+      console.error("Face recognition models failed to load", error);
+      if (active) setCameraError("Face recognition files could not load. Check your internet connection and refresh.");
+    });
+    return () => { active = false; };
+  }, []);
 
-    return () => {
-      stopCamera();
-    };
+  useEffect(() => {
+    if (screen === "FACE") startCamera();
+    return () => stopCamera();
   }, [screen]);
 
   const captureFaceImage = () => {
@@ -377,36 +397,29 @@ function Login() {
     return canvas.toDataURL("image/jpeg", 0.8);
   };
 
-  const createFaceEncodingFromCamera = () => {
-    const image = captureFaceImage();
-
-    if (!image) return null;
-
-    const cleanImage = image.replace(/^data:image\/[a-zA-Z]+;base64,/, "");
-
-    const encoding: number[] = [];
-
-    for (let i = 0; i < 64; i++) {
-      const start = Math.floor((cleanImage.length / 64) * i);
-      const chunk = cleanImage.slice(start, start + 300);
-
-      let sum = 0;
-
-      for (let j = 0; j < chunk.length; j++) {
-        sum += chunk.charCodeAt(j);
-      }
-
-      encoding.push(sum % 1000);
+  const createFaceEncodingFromCamera = async () => {
+    const video = videoRef.current;
+    if (!faceModelsLoaded) {
+      throw new Error("Face recognition is still loading. Please wait a moment and try again.");
     }
-
-    return {
-      image,
-      faceEncoding: encoding,
-    };
+    if (!video || !video.srcObject || video.readyState < 2 || !video.videoWidth) {
+      throw new Error("Camera is not ready. Please wait until the live preview appears.");
+    }
+    const detection = await faceapi
+      .detectSingleFace(
+        video,
+        new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.25 })
+      )
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+    if (!detection) {
+      throw new Error("No face detected. Face the camera directly in good lighting and try again.");
+    }
+    return { faceEncoding: Array.from(detection.descriptor) };
   };
 
   const registerAdminFace = async () => {
-    const scan = createFaceEncodingFromCamera();
+    let scan: { faceEncoding: number[] } | null;\n    try { scan = await createFaceEncodingFromCamera(); } catch (error: any) { alert(error?.message || "Face scan failed."); return; }
 
     if (!scan) {
       alert("Face scan failed. Please wait 2 seconds and try again.");
