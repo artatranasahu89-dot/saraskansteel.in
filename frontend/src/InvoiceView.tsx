@@ -992,7 +992,7 @@ function InvoiceView() {
                   <p>
                     Saraskana, Odisha | Phone: 9438085096, 6371608996
                     <br />
-                    Email: SARSKANASTEEL@GMAIL.COM
+                    Email: saraskanasteel@gmail.com
                   </p>
                 </div>
 
