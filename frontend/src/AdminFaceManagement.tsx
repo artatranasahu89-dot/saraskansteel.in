@@ -69,8 +69,8 @@ function AdminFaceManagement() {
       setMessage(modelsError || "Face detection models are still loading. Please wait and try again.");
       return;
     }
-    if (faces.length >= 1) {
-      setMessage("One admin face is already registered. Delete it before registering a replacement.");
+    if (faces.length >= 3) {
+      setMessage("Maximum of 3 admin faces reached. Delete one before adding another.");
       return;
     }
     const video = videoRef.current;
@@ -177,21 +177,21 @@ function AdminFaceManagement() {
       <div className="page">
         <div className="header">
           <h1 style={{ margin:0 }}>🔐 Admin Face Management</h1>
-          <p style={{ margin:"6px 0 0" }}>Register one trusted admin face for secure login.</p>
+          <p style={{ margin:"6px 0 0" }}>Register up to 3 trusted faces for secure admin login.</p>
         </div>
         <div className="grid">
           <div className="card">
-            <h2>Register New Face</h2>
+            <h2>{faces.length >= 3 ? "Face Limit Reached" : "Register New Face"}</h2>
             <div className="status">{modelsLoaded ? "Face detection ready" : modelsError ? "Face detection unavailable" : "Loading face detection..."}</div>
             <video ref={videoRef} autoPlay playsInline muted />
             <input className="input" placeholder="Face name e.g. Owner" value={faceName} onChange={(e) => setFaceName(e.target.value)} />
             <button className="btn blue" onClick={startCamera} disabled={working}>{cameraOn ? "Restart Camera" : "Start Camera"}</button>
-            <button className="btn green" onClick={registerFace} disabled={working || !modelsLoaded || !cameraOn}>
+            <button className="btn green" onClick={registerFace} disabled={working || !modelsLoaded || !cameraOn || faces.length >= 3}>
               {working ? "Please wait..." : "Register Face"}
             </button>
             {cameraError && <div className="notice">{cameraError}</div>}
             {message && <div className="notice" role="status">{message}</div>}
-            <p style={{ color:"#6b7280" }}>Registered faces: <b>{faces.length}/1</b></p>
+            <p style={{ color:"#6b7280" }}>Registered faces: <b>{faces.length}/3</b></p>
           </div>
           <div className="card">
             <h2>Registered Faces</h2>
