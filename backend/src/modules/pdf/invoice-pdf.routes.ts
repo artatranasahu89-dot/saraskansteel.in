@@ -57,7 +57,7 @@ if (user.role === "CUSTOMER") {
 
       doc.fontSize(22).text("SARSKANA STEEL", { align: "center" });
       doc.fontSize(12).text("Saraskana | Phone: 9438085096", { align: "center" });
-      doc.text("Email: SARSKANASTEEL@GMAIL.COM", { align: "center" });
+      doc.text("Email: saraskanasteel@gmail.com", { align: "center" });
 
       doc.moveDown();
       doc.fontSize(18).text("TAX INVOICE", { align: "center" });
