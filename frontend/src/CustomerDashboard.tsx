@@ -757,7 +757,7 @@ function CustomerDashboard() {
 
             <div className="support-list">
               <div>📞 9438085096</div>
-              <div>✉️ SARSKANASTEEL@GMAIL.COM</div>
+              <div>✉️ saraskanasteel@gmail.com</div>
               <div>📍 Saraskana</div>
               <div>🧾 STRIDE Customer Portal</div>
             </div>

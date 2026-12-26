@@ -728,7 +728,7 @@ function Contact() {
           <div>
             <strong>SARASKANA STEEL</strong> — Trusted construction material supplier
           </div>
-          <div>📞 9438085096 | ✉️ SARSKANASTEEL@GMAIL.COM | 📍 Saraskana</div>
+          <div>📞 9438085096 | ✉️ saraskanasteel@gmail.com | 📍 Saraskana</div>
         </div>
 
         <nav className="navbar">
@@ -905,7 +905,7 @@ function Contact() {
                 <div className="contact-icon">✉️</div>
                 <div>
                   <strong>Email</strong>
-                  <span>SARSKANASTEEL@GMAIL.COM</span>
+                  <span>saraskanasteel@gmail.com</span>
                 </div>
               </div>
 
@@ -916,7 +916,7 @@ function Contact() {
 
                 <a
                   className="quick-btn email"
-                  href="mailto:SARSKANASTEEL@GMAIL.COM"
+                  href="mailto:saraskanasteel@gmail.com"
                 >
                   Email
                 </a>

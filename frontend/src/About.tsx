@@ -867,7 +867,7 @@ function About() {
           <div>
             <strong>SARASKANA STEEL</strong> — Trusted construction material supplier
           </div>
-          <div>📞 9438085096 | ✉️ SARSKANASTEEL@GMAIL.COM | 📍 Saraskana</div>
+          <div>📞 9438085096 | ✉️ saraskanasteel@gmail.com | 📍 Saraskana</div>
         </div>
 
         <nav className="navbar">
