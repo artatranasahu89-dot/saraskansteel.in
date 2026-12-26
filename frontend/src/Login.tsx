@@ -436,48 +436,28 @@ function Login() {
   };
 
   const registerAdminFace = async () => {
-    let scan: { faceEncoding: number[] } | null;\n    try { scan = await createFaceEncodingFromCamera(); } catch (error: any) { alert(error?.message || "Face scan failed."); return; }
-
-    if (!scan) {
-      alert("Face scan failed. Please wait 2 seconds and try again.");
-      return;
-    }
-
     try {
       setLoading(true);
-
+      const scan = await createFaceEncodingFromCamera();
       await axios.post(
         `${API}/api/auth/admin-face-register`,
         {
           email: loginId.trim(),
           loginId: loginId.trim(),
           faceName: "Admin Face",
-          image: scan.image,
-          faceImage: scan.image,
           faceEncoding: scan.faceEncoding,
         },
-        {
-          headers: {
-            Authorization: `Bearer ${pendingAdminToken}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${pendingAdminToken}` } }
       );
 
       localStorage.setItem("token", pendingAdminToken);
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          ...pendingAdminUser,
-          role: "ADMIN",
-        })
-      );
-
+      localStorage.setItem("user", JSON.stringify({ ...pendingAdminUser, role: "ADMIN" }));
       stopCamera();
       alert("Face registered successfully");
       navigate("/dashboard");
     } catch (error: any) {
       console.log(error);
-      alert(error?.response?.data?.message || "Face register failed");
+      alert(error?.response?.data?.message || error?.message || "Face registration failed");
     } finally {
       setLoading(false);
     }
@@ -487,7 +467,6 @@ function Login() {
     try {
       setLoading(true);
       const scan = await createFaceEncodingFromCamera();
-
       const res = await axios.post(`${API}/api/auth/admin-face-login`, {
         email: loginId.trim(),
         loginId: loginId.trim(),
@@ -495,28 +474,14 @@ function Login() {
       });
 
       const token = res.data?.token || pendingAdminToken;
-
-      const user =
-        res.data?.user ||
-        pendingAdminUser || {
-          email: loginId.trim(),
-          role: "ADMIN",
-        };
-
+      const user = res.data?.user || pendingAdminUser || { email: loginId.trim(), role: "ADMIN" };
       localStorage.setItem("token", token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          ...user,
-          role: "ADMIN",
-        })
-      );
-
+      localStorage.setItem("user", JSON.stringify({ ...user, role: "ADMIN" }));
       stopCamera();
       navigate("/dashboard");
     } catch (error: any) {
       console.log(error);
-      alert(error?.response?.data?.message || "Face verification failed");
+      alert(error?.response?.data?.message || error?.message || "Face verification failed");
     } finally {
       setLoading(false);
     }
