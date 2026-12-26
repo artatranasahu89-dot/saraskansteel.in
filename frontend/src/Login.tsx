@@ -40,6 +40,7 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const [cameraError, setCameraError] = useState("");
   const [faceModelsLoaded, setFaceModelsLoaded] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -330,25 +331,40 @@ function Login() {
   const startCamera = async () => {
     try {
       setCameraError("");
+      setCameraReady(false);
       if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Camera access requires HTTPS and browser permission.");
+        throw new Error("Camera is unavailable. Open the website in Chrome using HTTPS and allow camera permission.");
       }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
+      const video = videoRef.current;
+      if (!video) throw new Error("Camera preview is not ready. Please try again.");
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
       });
       streamRef.current = stream;
-      const video = videoRef.current;
-      if (!video) throw new Error("Camera preview is not ready.");
       video.srcObject = stream;
-      await new Promise<void>((resolve, reject) => {
-        video.onloadedmetadata = () => resolve();
-        video.onerror = () => reject(new Error("Could not start camera preview."));
-        window.setTimeout(() => reject(new Error("Camera is taking too long to start.")), 10000);
-      });
+      if (video.readyState < 1) {
+        await new Promise<void>((resolve, reject) => {
+          const timeout = window.setTimeout(() => reject(new Error("Camera preview timed out. Please tap Start Camera again.")), 12000);
+          video.onloadedmetadata = () => { window.clearTimeout(timeout); resolve(); };
+          video.onerror = () => { window.clearTimeout(timeout); reject(new Error("Could not start camera preview.")); };
+        });
+      }
       await video.play();
+      setCameraReady(true);
     } catch (error: any) {
-      setCameraError(error?.message || "Camera permission denied or camera not found.");
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setCameraReady(false);
+      setCameraError(error?.name === "NotAllowedError"
+        ? "Camera permission is blocked. Allow Camera permission for this website in Chrome settings, then tap Start Camera."
+        : error?.name === "NotFoundError"
+        ? "No camera was found on this device."
+        : error?.message || "Camera could not start. Please try again.");
     }
   };
 
@@ -357,6 +373,7 @@ function Login() {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+    setCameraReady(false);
   };
 
   useEffect(() => {
@@ -467,21 +484,13 @@ function Login() {
   };
 
   const verifyAdminFace = async () => {
-    const scan = createFaceEncodingFromCamera();
-
-    if (!scan) {
-      alert("Face scan failed. Please wait 2 seconds and try again.");
-      return;
-    }
-
     try {
       setLoading(true);
+      const scan = await createFaceEncodingFromCamera();
 
       const res = await axios.post(`${API}/api/auth/admin-face-login`, {
         email: loginId.trim(),
         loginId: loginId.trim(),
-        image: scan.image,
-        faceImage: scan.image,
         faceEncoding: scan.faceEncoding,
       });
 
@@ -1145,6 +1154,11 @@ function Login() {
 
                 {cameraError && (
                   <div className="camera-error">{cameraError}</div>
+                )}
+                {!cameraReady && (
+                  <button type="button" className="face-btn" onClick={startCamera} disabled={loading}>
+                    Start Camera
+                  </button>
                 )}
 
                 <video
