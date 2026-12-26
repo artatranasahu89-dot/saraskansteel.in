@@ -1064,7 +1064,7 @@ function Home() {
           <div>
             <strong>SARASKANA STEEL</strong> — Trusted construction material supplier
           </div>
-          <div>📞 9438085096 | ✉️ SARSKANASTEEL@GMAIL.COM | 📍 Saraskana</div>
+          <div>📞 9438085096 | ✉️ saraskanasteel@gmail.com | 📍 Saraskana</div>
         </div>
 
         <nav className="navbar">
@@ -1536,7 +1536,7 @@ function Home() {
 
               <div className="contact-line">
                 <span>✉️</span>
-                <div>SARSKANASTEEL@GMAIL.COM</div>
+                <div>saraskanasteel@gmail.com</div>
               </div>
 
               <button className="btn btn-primary" onClick={goOrder}>
