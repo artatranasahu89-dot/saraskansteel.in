@@ -347,10 +347,10 @@ export class AuthController {
         },
       });
 
-      if (count >= 1) {
+      if (count >= 3) {
         return res.status(400).json({
           success: false,
-          message: "Admin face already registered",
+          message: "Maximum of 3 admin faces can be registered. Delete an existing face to add another.",
         });
       }
 
@@ -463,6 +463,40 @@ export class AuthController {
         }
 
         finalFaceEncoding = createSimpleFaceEncoding(cameraImage);
+      }
+
+      if (
+        !Array.isArray(finalFaceEncoding) ||
+        finalFaceEncoding.length !== 128 ||
+        !finalFaceEncoding.every((value: unknown) => typeof value === "number" && Number.isFinite(value))
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid face scan data. Please scan your face again.",
+        });
+      }
+
+      const matchedFace = user.adminFaces.some((savedFace: any) => {
+        const savedEncoding = savedFace.faceEncoding;
+        if (!Array.isArray(savedEncoding) || savedEncoding.length !== 128) return false;
+
+        const distance = Math.sqrt(
+          savedEncoding.reduce((sum: number, value: unknown, index: number) => {
+            const savedValue = Number(value);
+            const scannedValue = Number(finalFaceEncoding[index]);
+            if (!Number.isFinite(savedValue) || !Number.isFinite(scannedValue)) return Infinity;
+            return sum + Math.pow(savedValue - scannedValue, 2);
+          }, 0)
+        );
+
+        return distance <= 0.55;
+      });
+
+      if (!matchedFace) {
+        return res.status(401).json({
+          success: false,
+          message: "Face not recognized. Please try again or contact the account owner.",
+        });
       }
 
       const token = createToken(user.id, "ADMIN");
