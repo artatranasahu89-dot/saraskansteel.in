@@ -18,7 +18,6 @@ function Login() {
   const [password, setPassword] = useState("");
 
   const [adminHasFace, setAdminHasFace] = useState(false);
-  const [adminFaceCount, setAdminFaceCount] = useState(0);
   const [pendingAdminToken, setPendingAdminToken] = useState("");
   const [pendingAdminUser, setPendingAdminUser] = useState<any>(null);
 
@@ -156,7 +155,6 @@ function Login() {
 
         setPendingAdminToken(token);
         setPendingAdminUser(user);
-        setAdminFaceCount(Number(res.data?.faceCount || 0));
         setAdminHasFace(Boolean(res.data?.requiresFace || res.data?.faceCount > 0));
         setScreen("FACE");
         return;
@@ -1138,35 +1136,18 @@ function Login() {
 
                 <div className="face-actions">
                   {adminHasFace ? (
-                    <>
-                      <button
-                        type="button"
-                        className="face-btn verify"
-                        onClick={verifyAdminFace}
-                        disabled={loading}
-                      >
-                        {loading ? "Verifying..." : "Verify Face"}
-                      </button>
-                      {adminFaceCount < 3 && (
-                        <button
-                          type="button"
-                          className="face-btn register-face"
-                          onClick={registerAdminFace}
-                          disabled={loading}
-                        >
-                          {loading ? "Registering..." : "Register Another Face"}
-                        </button>
-                      )}
-                    </>
-                  ) : (
                     <button
                       type="button"
-                      className="face-btn register-face"
-                      onClick={registerAdminFace}
+                      className="face-btn verify"
+                      onClick={verifyAdminFace}
                       disabled={loading}
                     >
-                      {loading ? "Registering..." : "Register Face"}
+                      {loading ? "Verifying..." : "Verify Face"}
                     </button>
+                  ) : (
+                    <div className="camera-error">
+                      No admin face is registered. Please contact the system administrator.
+                    </div>
                   )}
                 </div>
 
